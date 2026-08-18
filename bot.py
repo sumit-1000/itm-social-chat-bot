@@ -1,6 +1,6 @@
 import os
-import asyncio
 from collections import deque
+from dotenv import load_dotenv
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
@@ -12,6 +12,7 @@ from telegram.ext import (
     filters,
 )
 
+load_dotenv()
 TOKEN = os.getenv("BOT_TOKEN")
 
 users = {}
@@ -76,7 +77,6 @@ async def find_match(uid, context):
         return
 
     remove_from_queue(uid)
-
     candidate = None
 
     for other in list(waiting):
@@ -119,9 +119,7 @@ async def find_match(uid, context):
 async def find_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-
-    uid = query.from_user.id
-    await find_match(uid, context)
+    await find_match(query.from_user.id, context)
 
 
 async def leave_chat(uid, context):
@@ -144,7 +142,6 @@ async def next_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
 
     uid = query.from_user.id
-
     await leave_chat(uid, context)
 
     await context.bot.send_message(
@@ -178,11 +175,12 @@ async def block_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     partner = pairs.get(uid)
 
     if partner is None:
-        await query.message.reply_text("You're not currently chatting with anyone.")
+        await query.message.reply_text(
+            "You're not currently chatting with anyone."
+        )
         return
 
     blocked.setdefault(uid, set()).add(partner)
-
     await leave_chat(uid, context)
 
     await context.bot.send_message(
@@ -200,7 +198,9 @@ async def report_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     partner = pairs.get(uid)
 
     if partner is None:
-        await query.message.reply_text("You're not currently chatting with anyone.")
+        await query.message.reply_text(
+            "You're not currently chatting with anyone."
+        )
         return
 
     reports.append({
@@ -233,29 +233,18 @@ async def forward_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 
- def main():
+def main():
     if not TOKEN:
         raise RuntimeError("BOT_TOKEN environment variable is missing.")
 
     app = Application.builder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
-
-    app.add_handler(
-        CallbackQueryHandler(find_button, pattern="^find$")
-    )
-    app.add_handler(
-        CallbackQueryHandler(next_button, pattern="^next$")
-    )
-    app.add_handler(
-        CallbackQueryHandler(leave_button, pattern="^leave$")
-    )
-    app.add_handler(
-        CallbackQueryHandler(block_button, pattern="^block$")
-    )
-    app.add_handler(
-        CallbackQueryHandler(report_button, pattern="^report$")
-    )
+    app.add_handler(CallbackQueryHandler(find_button, pattern="^find$"))
+    app.add_handler(CallbackQueryHandler(next_button, pattern="^next$"))
+    app.add_handler(CallbackQueryHandler(leave_button, pattern="^leave$"))
+    app.add_handler(CallbackQueryHandler(block_button, pattern="^block$"))
+    app.add_handler(CallbackQueryHandler(report_button, pattern="^report$"))
 
     app.add_handler(
         MessageHandler(
@@ -264,9 +253,9 @@ async def forward_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
     )
 
- print("Bot is running...")
-app.run_polling()
+    print("Bot is running...")
+    app.run_polling()
 
 
-if name == "main":
+if __name__ == "__main__":
     main()
