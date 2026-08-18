@@ -233,7 +233,7 @@ async def forward_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 
-async def main():
+ def main():
     if not TOKEN:
         raise RuntimeError("BOT_TOKEN environment variable is missing.")
 
