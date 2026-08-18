@@ -264,9 +264,9 @@ async def main():
         )
     )
 
-    print("Bot is running...")
-    await app.run_polling()
+ print("Bot is running...")
+app.run_polling()
 
 
-if __name__ == "__main__":
-    asyncio.run(main())
+if name == "main":
+    main()
